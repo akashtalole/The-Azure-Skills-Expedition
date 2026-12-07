@@ -1,0 +1,108 @@
+/* Expedition palette: Azure blue + a warm summit flag accent */
+:root {
+  --md-primary-fg-color: #0f548c;
+  --md-primary-fg-color--light: #2b88d8;
+  --md-primary-fg-color--dark: #0a3d66;
+  --md-accent-fg-color: #d97757;
+  --exp-flag: #d97757;
+  --exp-card-bg: rgba(15, 84, 140, 0.04);
+  --exp-card-border: rgba(15, 84, 140, 0.18);
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1b4f7a;
+  --md-accent-fg-color: #f0a07f;
+  --exp-card-bg: rgba(255, 255, 255, 0.03);
+  --exp-card-border: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Hero ---------- */
+.exp-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 3.2rem 2.4rem 0;
+  margin: 0 0 2.5rem;
+  color: #fff;
+  background: linear-gradient(180deg, #0b2a4a 0%, #0f548c 55%, #2b88d8 100%);
+}
+.exp-hero h1 {
+  color: #fff;
+  font-weight: 800;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  margin: 0 0 0.8rem;
+  letter-spacing: -0.02em;
+}
+.exp-hero h1 em { color: var(--exp-flag); font-style: normal; }
+.exp-hero p.lead { font-size: 1.05rem; max-width: 40rem; opacity: 0.92; }
+.exp-hero .exp-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1.4rem 0 1.8rem; }
+.exp-hero .md-button { color: #fff; border-color: rgba(255,255,255,0.6); }
+.exp-hero .md-button--primary { background: var(--exp-flag); border-color: var(--exp-flag); }
+.exp-hero .md-button:hover { background: #fff; color: #0f548c; border-color: #fff; }
+.exp-hero svg.exp-range { display: block; width: calc(100% + 4.8rem); margin: 0 -2.4rem; height: auto; }
+.exp-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.exp-badges span {
+  font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 999px;
+  background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* ---------- Feature + route cards ---------- */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 2rem;
+}
+.exp-card {
+  display: block;
+  border: 1px solid var(--exp-card-border);
+  background: var(--exp-card-bg);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  color: inherit !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+a.exp-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.exp-card .exp-icon { font-size: 1.6rem; line-height: 1; }
+.exp-card h3 { margin: 0.6rem 0 0.4rem; font-size: 1rem; }
+.exp-card p { margin: 0; font-size: 0.82rem; opacity: 0.85; }
+.exp-card .exp-tag {
+  display: inline-block; margin-top: 0.7rem; font-size: 0.68rem; font-weight: 600;
+  color: var(--md-accent-fg-color); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.exp-card .exp-alt { font-size: 0.7rem; opacity: 0.6; float: right; }
+
+/* ---------- Camp page header ---------- */
+.exp-camp-meta {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; margin: -0.4rem 0 1.4rem;
+}
+.exp-camp-meta span {
+  font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: 999px;
+  border: 1px solid var(--exp-card-border); background: var(--exp-card-bg);
+}
+
+/* Attack / defense admonitions */
+.md-typeset .admonition.attack, .md-typeset details.attack { border-color: #c4314b; }
+.md-typeset .attack > .admonition-title, .md-typeset .attack > summary { background-color: rgba(196,49,75,0.1); }
+.md-typeset .attack > .admonition-title::before, .md-typeset .attack > summary::before {
+  background-color: #c4314b;
+  -webkit-mask-image: var(--md-admonition-icon--danger);
+  mask-image: var(--md-admonition-icon--danger);
+}
+.md-typeset .admonition.defense, .md-typeset details.defense { border-color: #107c10; }
+.md-typeset .defense > .admonition-title, .md-typeset .defense > summary { background-color: rgba(16,124,16,0.1); }
+.md-typeset .defense > .admonition-title::before, .md-typeset .defense > summary::before {
+  background-color: #107c10;
+  -webkit-mask-image: var(--md-admonition-icon--success);
+  mask-image: var(--md-admonition-icon--success);
+}
+
+@media screen and (max-width: 44.9375em) {
+  .exp-hero { padding: 2rem 1.2rem 0; }
+  .exp-hero h1 { font-size: 1.9rem; }
+  .exp-hero svg.exp-range { width: calc(100% + 2.4rem); margin: 0 -1.2rem; }
+}
