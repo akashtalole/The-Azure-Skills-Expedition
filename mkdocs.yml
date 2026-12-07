@@ -1,0 +1,112 @@
+site_name: The Azure Skills Expedition
+site_url: https://akashtalole.github.io/The-Azure-Skills-Expedition/
+site_description: >-
+  A hands-on workshop for securing Claude-powered AI agents on Microsoft Azure,
+  mapped to the OWASP Top 10 for Agentic Applications (2026).
+site_author: Akash Talole
+repo_name: akashtalole/The-Azure-Skills-Expedition
+repo_url: https://github.com/akashtalole/The-Azure-Skills-Expedition
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Akash Talole &middot; MIT License &middot; Not affiliated with OWASP, Microsoft or Anthropic
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Prerequisites: prerequisites.md
+  - The Journey:
+      - camps/index.md
+      - Base Camp - Goal Hijack: camps/base-camp.md
+      - Camp 1 - Identity: camps/camp1-identity.md
+      - Camp 2 - Tools & Supply Chain: camps/camp2-tools.md
+      - Camp 3 - Memory: camps/camp3-memory.md
+      - Camp 4 - Code Execution: camps/camp4-code.md
+      - Camp 5 - Multi-Agent: camps/camp5-multiagent.md
+      - Camp 6 - Oversight: camps/camp6-oversight.md
+      - The Summit: camps/summit.md
+  - OWASP Agentic Top 10 on Azure:
+      - guide/index.md
+      - ASI01 Agent Goal Hijack: guide/asi01-goal-hijack.md
+      - ASI02 Tool Misuse: guide/asi02-tool-misuse.md
+      - ASI03 Identity & Privilege Abuse: guide/asi03-identity-privilege.md
+      - ASI04 Agentic Supply Chain: guide/asi04-supply-chain.md
+      - ASI05 Unexpected Code Execution: guide/asi05-code-execution.md
+      - ASI06 Memory & Context Poisoning: guide/asi06-memory-poisoning.md
+      - ASI07 Insecure Inter-Agent Comms: guide/asi07-inter-agent.md
+      - ASI08 Cascading Failures: guide/asi08-cascading-failures.md
+      - ASI09 Human-Agent Trust Exploitation: guide/asi09-human-trust.md
+      - ASI10 Rogue Agents: guide/asi10-rogue-agents.md
+      - Crosswalk: guide/crosswalk.md
+  - Azure Skills:
+      - skills/index.md
+      - Agentic security review skill: skills/agentic-security-review.md
+  - Resources:
+      - Related projects: resources/related.md
+      - Contributing: resources/contributing.md
+
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/akashtalole/The-Azure-Skills-Expedition

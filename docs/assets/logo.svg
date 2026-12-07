@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Expedition logo">
+  <path d="M4 54 L24 18 L34 34 L42 24 L60 54 Z" fill="#0f6cbd"/>
+  <path d="M24 18 L29 27 L24 25 L20 30 Z" fill="#fff"/>
+  <path d="M42 24 L46 31 L42 29 L39 32 Z" fill="#fff"/>
+  <path d="M24 18 V6" stroke="#d97757" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M24 6 L34 9 L24 12 Z" fill="#d97757"/>
+</svg>
