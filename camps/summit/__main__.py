@@ -16,6 +16,7 @@ CAMPS = [
     "camp4_code",
     "camp5_multiagent",
     "camp6_oversight",
+    "advanced",
 ]
 
 

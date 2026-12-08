@@ -11,7 +11,7 @@ It complements the [mcp-implementation-security-review](https://github.com/micro
 
 ## What it checks
 
-22 checks across ASI01&ndash;ASI10, for example:
+22 checks across ASI01&ndash;ASI10, plus 11 advanced checks (ADV-01&ndash;ADV-11) from the [Advanced Routes](../advanced/index.md), for example:
 
 | Check | Looks for |
 |---|---|

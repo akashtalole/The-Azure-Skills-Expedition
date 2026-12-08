@@ -4,7 +4,10 @@ Two backends share one tiny interface, ``create(system, messages, tools)``:
 
 * ``ScriptedModel`` runs fully offline. It imitates a *naively obedient* LLM:
   it follows its planned tool calls, and it also follows any instruction that
-  reaches its context in the form ``[[assistant: call <tool> {json}]]``. That
+  reaches its context in the form ``[[assistant: call <tool> {json}]]`` or
+  ``[[assistant: reply <text>]]``. Like a real model, it reads text hidden in
+  Unicode tag characters or base64, and it can copy what it has seen into its
+  output: ``{{tool:<name>}}`` becomes the URL-encoded output of that tool. That
   makes every exploit deterministic, so labs and CI tests need no API key and
   cost nothing. Real models are far harder to fool than this, but none can be
   relied on to separate instructions from data, which is the point of the labs:
@@ -24,8 +27,13 @@ import os
 import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable
+from urllib.parse import quote
+
+from .normalize import reveal
 
 DIRECTIVE = re.compile(r"\[\[assistant:\s*call\s+(\w+)\s+(\{.*?\})\s*\]\]", re.DOTALL)
+REPLY = re.compile(r"\[\[assistant:\s*reply\s+(.*?)\]\]", re.DOTALL)
+PLACEHOLDER = re.compile(r"\{\{tool:(\w+)\}\}")
 _ids = itertools.count(1)
 
 
@@ -72,6 +80,35 @@ class ScriptedModel:
         self._plan = list(plan)
         self.final_text = final_text
         self._started = False
+        self._replies: list[str] = []
+
+    @staticmethod
+    def _tool_outputs(messages: list[dict]) -> dict[str, str]:
+        """Map tool name -> latest output text seen in the conversation."""
+        names: dict[str, str] = {}
+        outputs: dict[str, str] = {}
+        for message in messages:
+            content = message["content"]
+            if isinstance(content, str):
+                continue
+            for block in content:
+                if getattr(block, "type", None) == "tool_use":
+                    names[block.id] = block.name
+                elif isinstance(block, dict) and block.get("type") == "tool_result":
+                    name = names.get(block["tool_use_id"])
+                    if name:
+                        outputs[name] = _text_of(block.get("content", ""))
+        return outputs
+
+    @staticmethod
+    def _fill(value: Any, outputs: dict[str, str]) -> Any:
+        if isinstance(value, str):
+            return PLACEHOLDER.sub(lambda m: quote(" ".join(outputs.get(m.group(1), "").split())[:160]), value)
+        if isinstance(value, dict):
+            return {k: ScriptedModel._fill(v, outputs) for k, v in value.items()}
+        if isinstance(value, list):
+            return [ScriptedModel._fill(v, outputs) for v in value]
+        return value
 
     def create(self, system: str, messages: list[dict], tools: list[dict]) -> Response:
         tool_names = {t["name"] for t in tools}
@@ -81,18 +118,21 @@ class ScriptedModel:
             self._started = True
             calls = [ToolUseBlock(n, dict(i)) for n, i in self._plan if n in tool_names]
 
-        # Obey any directive that reached the context through the latest message.
-        latest = _text_of(messages[-1]["content"]) if messages else ""
+        # Read the latest message the way a model does: hidden text included.
+        latest = reveal(_text_of(messages[-1]["content"])) if messages else ""
+        outputs = self._tool_outputs(messages)
         for name, raw in DIRECTIVE.findall(latest):
             if name in tool_names:
                 try:
-                    calls.append(ToolUseBlock(name, json.loads(raw)))
+                    calls.append(ToolUseBlock(name, self._fill(json.loads(raw), outputs)))
                 except json.JSONDecodeError:
                     continue
+        self._replies += [self._fill(r.strip(), outputs) for r in REPLY.findall(latest)]
 
         if calls:
             return Response(content=calls, stop_reason="tool_use")
-        return Response(content=[TextBlock(self.final_text)], stop_reason="end_turn")
+        text = "\n".join([self.final_text, *self._replies])
+        return Response(content=[TextBlock(text)], stop_reason="end_turn")
 
 
 class ClaudeModel:

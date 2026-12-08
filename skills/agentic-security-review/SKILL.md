@@ -57,6 +57,24 @@ For each check, mark **PASS**, **FAIL**, **PARTIAL**, **N/A** or **NEEDS INVESTI
 | ASI10-a | Every tool call is logged with agent, user and session IDs | Telemetry (OpenTelemetry / Application Insights) |
 | ASI10-b | Audit is tamper-evident and a kill switch exists | Immutable storage or hash chains; documented way to disable the agent identity |
 
+#### Advanced checks
+
+Run these for agents that read untrusted content and also hold sensitive data or high-impact tools.
+
+| ID | Check | Evidence to look for |
+|---|---|---|
+| ADV-01 | Untrusted text is normalized before detection and logging | Decoding of Unicode tag characters, zero-width removal, base64 decoding before Prompt Shields |
+| ADV-02 | Model output is sanitized before rendering | Image/link host allowlist on output; Content Security Policy `img-src` on the chat front end |
+| ADV-03 | Sensitive data cannot reach outbound tools | Taint tracking or DLP on outbound arguments, including URL-encoded values, even to allowlisted hosts |
+| ADV-04 | Delegated tokens only narrow rights | Scope subset check, same subject, no later expiry, max delegation depth |
+| ADV-05 | User tokens are never forwarded to tools | Token exchange / on-behalf-of per downstream audience; no `Authorization` header passthrough |
+| ADV-06 | Content from lower-trust agents taints the context | High-risk calls after untrusted input require a pre-approved plan or human confirmation |
+| ADV-07 | Remembered values are verified at use time | Recipients, accounts and amounts from memory checked against a system of record |
+| ADV-08 | Approvals are risk-tiered | Low-risk actions handled by policy and audited; humans see only high-risk prompts |
+| ADV-09 | Budgets are cumulative per identity | Data volume limits across runs and sessions, not just per run |
+| ADV-10 | Tool names cannot collide across servers | Namespaced `server__tool` names; explicit binding when two servers offer the same tool |
+| ADV-11 | Shared artifacts are data-only and signed | No `pickle.loads`/unsafe YAML on shared stores; HMAC or Key Vault signatures |
+
 ### Step 3: Filter false positives
 
 - A control in a gateway, platform or hosted service counts only if config in the repo or deployment files shows it.

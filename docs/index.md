@@ -108,8 +108,14 @@ Each camp builds on the last &mdash; from an agent that trusts everything to def
   <a href="camps/summit/" class="exp-card">
     <span class="exp-alt">ALL</span><div class="exp-icon">🏔️</div>
     <h3>The Summit</h3>
-    <p>Red team / blue team: run all 17 attacks against the hardened stack and earn the scorecard.</p>
+    <p>Red team / blue team: run all 28 attacks against the hardened stack and earn the scorecard.</p>
     <span class="exp-tag">Capstone</span>
+  </a>
+  <a href="advanced/" class="exp-card">
+    <span class="exp-alt">ADVANCED</span><div class="exp-icon">🧗</div>
+    <h3>Advanced Routes</h3>
+    <p>11 attacks that beat the camp defenses: invisible Unicode instructions, zero-click markdown exfiltration, token passthrough, sleeper memory, approval fatigue, tool shadowing and more.</p>
+    <span class="exp-tag">Taint tracking &middot; attenuation &middot; cumulative budgets</span>
   </a>
 </div>
 
