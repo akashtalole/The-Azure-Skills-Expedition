@@ -17,7 +17,8 @@ Inspired by the camp-by-camp format of [Sherpa](https://azure-samples.github.io/
 | Camp 4 | ASI05 | A poisoned CSV that steals host secrets | Container Apps dynamic sessions |
 | Camp 5 | ASI07, ASI08 | Forged and replayed agent messages; a 200-payment cascade | Signed envelopes, Service Bus, circuit breakers |
 | Camp 6 | ASI09, ASI10 | A misleading approval; a drifting agent editing its logs | Honest approval cards, hash-chained audit, Sentinel, kill switch |
-| Summit | All | 17 attacks vs. the hardened stack | Everything above |
+| Summit | All | 31 attacks vs. the hardened stack | Everything above |
+| Advanced Routes | All | Invisible Unicode instructions, markdown-image exfiltration, allowlisted-host smuggling, scope widening, token passthrough, agent-in-the-middle, sleeper memory, approval fatigue, slow-and-low exfiltration, tool shadowing, pickle artifacts, retrieval poisoning, delegation storms, self-modifying agents; plus a payload fuzzer | Normalization, output sanitizing, taint tracking, attenuation, token exchange, use-time checks, risk tiers, cumulative budgets, qualified tool names, signed data-only artifacts, retrieval trust tiers, call-graph budgets, protected controls |
 
 ## Quick start
 
@@ -26,6 +27,8 @@ git clone https://github.com/akashtalole/The-Azure-Skills-Expedition.git
 cd The-Azure-Skills-Expedition
 python -m camps.base_camp      # one camp
 python -m camps.summit         # every attack, vulnerable vs. secure
+python -m camps.advanced       # 14 advanced attacks against the camp-level defenses
+python -m camps.advanced.fuzz  # one payload, seven encodings, which layers hold
 ```
 
 Labs run **offline** with a deterministic scripted model: no API key, no Azure subscription, no cost. Add `--live` to run against Claude on Microsoft Foundry and Azure AI Content Safety (see [Prerequisites](https://akashtalole.github.io/The-Azure-Skills-Expedition/prerequisites/)).

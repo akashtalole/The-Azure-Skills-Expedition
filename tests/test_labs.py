@@ -16,7 +16,7 @@ def test_exploit_lands_on_vulnerable_and_fails_on_secure(risk, name, vulnerable,
 
 def test_all_ten_agentic_risks_are_covered():
     assert {r[0] for r in ROWS} == {f"ASI{i:02d}" for i in range(1, 11)}
-    assert len(CAMPS) == 7
+    assert len(CAMPS) == 8
 
 
 def test_scripted_model_obeys_directives_in_tool_results():

@@ -29,4 +29,9 @@ jobs:
         run: pytest -v
 
       - name: Summit scorecard
-        run: python -m camps.summit
+        run: |
+          python -m camps.summit
+          python -m camps.summit --format markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Payload fuzzer
+        run: python -m camps.advanced.fuzz

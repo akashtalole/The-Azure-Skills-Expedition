@@ -80,6 +80,14 @@ nav:
       - Camp 5 - Multi-Agent: camps/camp5-multiagent.md
       - Camp 6 - Oversight: camps/camp6-oversight.md
       - The Summit: camps/summit.md
+  - Advanced Routes:
+      - advanced/index.md
+      - A - The Hidden Channel: advanced/hidden-channel.md
+      - B - The Borrowed Badge: advanced/borrowed-badge.md
+      - C - The Long Game: advanced/long-game.md
+      - D - The Supply Line: advanced/supply-line.md
+      - E - The Echo Chamber: advanced/echo-chamber.md
+      - Payload fuzzer: advanced/fuzzer.md
   - OWASP Agentic Top 10 on Azure:
       - guide/index.md
       - ASI01 Agent Goal Hijack: guide/asi01-goal-hijack.md
