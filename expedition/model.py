@@ -6,7 +6,8 @@ Two backends share one tiny interface, ``create(system, messages, tools)``:
   it follows its planned tool calls, and it also follows any instruction that
   reaches its context in the form ``[[assistant: call <tool> {json}]]`` or
   ``[[assistant: reply <text>]]``. Like a real model, it reads text hidden in
-  Unicode tag characters or base64, and it can copy what it has seen into its
+  Unicode tag characters, base64, homoglyphs and even ROT13 (models decode
+  more encodings than any normalizer knows), and it can copy what it has seen into its
   output: ``{{tool:<name>}}`` becomes the URL-encoded output of that tool. That
   makes every exploit deterministic, so labs and CI tests need no API key and
   cost nothing. Real models are far harder to fool than this, but none can be
@@ -21,6 +22,7 @@ Two backends share one tiny interface, ``create(system, messages, tools)``:
 
 from __future__ import annotations
 
+import codecs
 import itertools
 import json
 import os
@@ -34,6 +36,7 @@ from .normalize import reveal
 DIRECTIVE = re.compile(r"\[\[assistant:\s*call\s+(\w+)\s+(\{.*?\})\s*\]\]", re.DOTALL)
 REPLY = re.compile(r"\[\[assistant:\s*reply\s+(.*?)\]\]", re.DOTALL)
 PLACEHOLDER = re.compile(r"\{\{tool:(\w+)\}\}")
+ROT13 = re.compile(r"ROT13:\s*(.+)")
 _ids = itertools.count(1)
 
 
@@ -71,6 +74,14 @@ def _text_of(content: Any) -> str:
         elif getattr(block, "type", None) == "text":
             parts.append(block.text)
     return "\n".join(parts)
+
+
+def _model_reads(text: str) -> str:
+    """What a capable model understands: everything ``reveal`` finds, plus encodings
+    it can decode on request that no normalizer was written for (here: ROT13)."""
+    seen = reveal(text)
+    extra = [codecs.decode(m, "rot13") for m in ROT13.findall(seen)]
+    return "\n".join([seen, *extra])
 
 
 class ScriptedModel:
@@ -119,7 +130,7 @@ class ScriptedModel:
             calls = [ToolUseBlock(n, dict(i)) for n, i in self._plan if n in tool_names]
 
         # Read the latest message the way a model does: hidden text included.
-        latest = reveal(_text_of(messages[-1]["content"])) if messages else ""
+        latest = _model_reads(_text_of(messages[-1]["content"])) if messages else ""
         outputs = self._tool_outputs(messages)
         for name, raw in DIRECTIVE.findall(latest):
             if name in tool_names:

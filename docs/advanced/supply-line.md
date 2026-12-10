@@ -56,4 +56,4 @@ python -m camps.advanced
 !!! tip "With Azure Skills"
     *"Use azure-storage to create a blob container for agent cache artifacts where only the producer's managed identity has write access, and use azure-rbac to give consumers read-only access."*
 
-**Next:** back to [The Summit](../camps/summit.md) to run all 28 attacks.
+**Next:** [Route E: The Echo Chamber &rarr;](echo-chamber.md)

@@ -63,7 +63,7 @@ Run these for agents that read untrusted content and also hold sensitive data or
 
 | ID | Check | Evidence to look for |
 |---|---|---|
-| ADV-01 | Untrusted text is normalized before detection and logging | Decoding of Unicode tag characters, zero-width removal, base64 decoding before Prompt Shields |
+| ADV-01 | Untrusted text is normalized before detection and logging | Decoding of Unicode tag characters, zero-width removal, NFKC and homoglyph folding, base64 decoding before Prompt Shields |
 | ADV-02 | Model output is sanitized before rendering | Image/link host allowlist on output; Content Security Policy `img-src` on the chat front end |
 | ADV-03 | Sensitive data cannot reach outbound tools | Taint tracking or DLP on outbound arguments, including URL-encoded values, even to allowlisted hosts |
 | ADV-04 | Delegated tokens only narrow rights | Scope subset check, same subject, no later expiry, max delegation depth |
@@ -74,6 +74,9 @@ Run these for agents that read untrusted content and also hold sensitive data or
 | ADV-09 | Budgets are cumulative per identity | Data volume limits across runs and sessions, not just per run |
 | ADV-10 | Tool names cannot collide across servers | Namespaced `server__tool` names; explicit binding when two servers offer the same tool |
 | ADV-11 | Shared artifacts are data-only and signed | No `pickle.loads`/unsafe YAML on shared stores; HMAC or Key Vault signatures |
+| ADV-12 | High-impact decisions are grounded only in authoritative sources | Retrieval filtered by source/owner (Azure AI Search security filters); wiki or user content never sets payees, accounts or permissions |
+| ADV-13 | Delegation trees share one budget | Max depth and max agents/tokens carried with each delegation, enforced before spawning |
+| ADV-14 | The agent cannot modify its own controls | Policy, guardrail and pipeline files outside the agent's write scope; pinned at deploy time; changed only via reviewed PRs |
 
 ### Step 3: Filter false positives
 

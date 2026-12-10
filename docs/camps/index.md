@@ -70,4 +70,4 @@ sequenceDiagram
 ```
 
 !!! tip "Finished the Summit?"
-    The [Advanced Routes](../advanced/index.md) attack the secure agents you build here, with 11 attacks that get past the camp-level defenses.
+    The [Advanced Routes](../advanced/index.md) attack the secure agents you build here, with 14 attacks that get past the camp-level defenses.
