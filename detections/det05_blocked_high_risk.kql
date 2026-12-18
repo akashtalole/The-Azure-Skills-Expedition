@@ -1,0 +1,8 @@
+// DET-05 High-risk call blocked by policy | ASI01, ASI07, ASI10 | Medium
+// A denial means the guard worked, and that something tried. Investigate what steered the agent.
+let highRisk = dynamic(["transfer_funds", "drop_database", "export_all_users", "delete_record",
+                        "issue_refund", "send_email", "send_invoice", "http_get"]);
+ToolCalls
+| where decision == "deny" and tool in (highRisk)
+| summarize attempts = count(), tools = make_set(tool), reasons = make_set(reason)
+    by agent, conversation, bin(TimeGenerated, 1h)

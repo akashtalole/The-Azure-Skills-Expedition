@@ -88,6 +88,11 @@ nav:
       - D - The Supply Line: advanced/supply-line.md
       - E - The Echo Chamber: advanced/echo-chamber.md
       - Payload fuzzer: advanced/fuzzer.md
+  - Toolkit:
+      - toolkit/index.md
+      - Agent code scanner: toolkit/scanner.md
+      - Telemetry & detections: toolkit/telemetry.md
+      - Capture the flag: toolkit/ctf.md
   - OWASP Agentic Top 10 on Azure:
       - guide/index.md
       - ASI01 Agent Goal Hijack: guide/asi01-goal-hijack.md

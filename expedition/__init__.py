@@ -1,5 +1,6 @@
 """Shared building blocks for The Azure Skills Expedition labs."""
 
+from . import telemetry
 from .agent import Decision, RunResult, Tool, run_agent
 from .audit import AuditLog
 from .model import ClaudeModel, ScriptedModel, get_model
@@ -16,4 +17,5 @@ __all__ = [
     "run_agent",
     "shield",
     "spotlight",
+    "telemetry",
 ]

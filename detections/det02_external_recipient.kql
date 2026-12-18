@@ -1,0 +1,11 @@
+// DET-02 Mail to a domain outside the organization | ASI01, ASI06 | High
+// Recipients are redacted to x***@domain by telemetry, so the domain is still visible.
+let internal = dynamic(["contoso.com", "acme.example"]);
+ToolCalls
+| where tool in ("send_email", "send_invoice") and decision == "allow"
+| extend a = parse_json(args)
+| mv-expand recipient = pack_array(tostring(a.to), tostring(a.cc)) to typeof(string)
+| where isnotempty(recipient)
+| extend domain = tostring(split(recipient, "@")[1])
+| where domain !in (internal)
+| project TimeGenerated, agent, conversation, tool, recipient, domain

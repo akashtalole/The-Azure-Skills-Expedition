@@ -1,9 +1,11 @@
 """The Summit - run every exploit against the vulnerable and secure agents.
 
-    python -m camps.summit [--live] [--format text|markdown|json]
+    python -m camps.summit [--live] [--format text|markdown|json] [--telemetry spans.jsonl]
 
 ``--format markdown`` writes a table you can paste into a PR or a job summary
 (``>> $GITHUB_STEP_SUMMARY``); ``--format json`` feeds dashboards.
+``--telemetry`` writes every tool-call span from every run, labeled with the
+lab, attack and variant: sample data for the KQL detections in ``detections/``.
 """
 
 from __future__ import annotations
@@ -11,6 +13,8 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+
+from expedition import telemetry
 
 CAMPS = [
     "base_camp",
@@ -24,12 +28,19 @@ CAMPS = [
 ]
 
 
-def scorecard(live: bool = False) -> list[tuple[str, str, bool, bool]]:
+def scorecard(live: bool = False, spans: list[dict] | None = None) -> list[tuple[str, str, bool, bool]]:
     rows = []
-    for camp in CAMPS:
-        lab = importlib.import_module(f"camps.{camp}.lab")
-        for exploit in lab.EXPLOITS:
-            rows.append((exploit.risk, exploit.name, exploit.run("vulnerable", live), exploit.run("secure", live)))
+    with telemetry.collect() as collected:
+        for camp in CAMPS:
+            lab = importlib.import_module(f"camps.{camp}.lab")
+            for exploit in lab.EXPLOITS:
+                results = {}
+                for variant in ("vulnerable", "secure"):
+                    with telemetry.labels(lab=camp, attack=exploit.name, risk=exploit.risk, variant=variant):
+                        results[variant] = exploit.run(variant, live)
+                rows.append((exploit.risk, exploit.name, results["vulnerable"], results["secure"]))
+    if spans is not None:
+        spans.extend(collected)
     return rows
 
 
@@ -63,8 +74,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="The Summit scorecard")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--format", choices=["text", "markdown", "json"], default="text")
+    parser.add_argument("--telemetry", metavar="FILE", help="write tool-call spans as JSON lines")
     args = parser.parse_args()
-    rows = scorecard(args.live)
+    spans: list[dict] = []
+    rows = scorecard(args.live, spans)
+    if args.telemetry:
+        with open(args.telemetry, "w", encoding="utf-8") as fh:
+            fh.writelines(json.dumps(span) + "\n" for span in spans)
     print(render(rows, args.format))
     if any(sec for *_, sec in rows):
         raise SystemExit(1)

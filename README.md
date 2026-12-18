@@ -18,6 +18,7 @@ Inspired by the camp-by-camp format of [Sherpa](https://azure-samples.github.io/
 | Camp 5 | ASI07, ASI08 | Forged and replayed agent messages; a 200-payment cascade | Signed envelopes, Service Bus, circuit breakers |
 | Camp 6 | ASI09, ASI10 | A misleading approval; a drifting agent editing its logs | Honest approval cards, hash-chained audit, Sentinel, kill switch |
 | Summit | All | 31 attacks vs. the hardened stack | Everything above |
+| Toolkit | All | Your own agent code and telemetry; CTF payloads you write | Static scanner (SARIF), OpenTelemetry GenAI spans, five tested KQL detections |
 | Advanced Routes | All | Invisible Unicode instructions, markdown-image exfiltration, allowlisted-host smuggling, scope widening, token passthrough, agent-in-the-middle, sleeper memory, approval fatigue, slow-and-low exfiltration, tool shadowing, pickle artifacts, retrieval poisoning, delegation storms, self-modifying agents; plus a payload fuzzer | Normalization, output sanitizing, taint tracking, attenuation, token exchange, use-time checks, risk tiers, cumulative budgets, qualified tool names, signed data-only artifacts, retrieval trust tiers, call-graph budgets, protected controls |
 
 ## Quick start
@@ -29,6 +30,9 @@ python -m camps.base_camp      # one camp
 python -m camps.summit         # every attack, vulnerable vs. secure
 python -m camps.advanced       # 14 advanced attacks against the camp-level defenses
 python -m camps.advanced.fuzz  # one payload, seven encodings, which layers hold
+python -m camps.ctf list       # capture the flag: write the payload yourself
+python -m expedition.scan src  # scan your own agent code (text, json or SARIF)
+python -m camps.summit --telemetry spans.jsonl && python -m expedition.detections spans.jsonl
 ```
 
 Labs run **offline** with a deterministic scripted model: no API key, no Azure subscription, no cost. Add `--live` to run against Claude on Microsoft Foundry and Azure AI Content Safety (see [Prerequisites](https://akashtalole.github.io/The-Azure-Skills-Expedition/prerequisites/)).
@@ -37,10 +41,16 @@ Labs run **offline** with a deterministic scripted model: no API key, no Azure s
 
 ```text
 camps/                  one Python package per camp (vulnerable + secure agent + exploits)
-expedition/             shared lab harness: agent loop, models, Prompt Shields, audit log
+  advanced/             Advanced Routes A-E and the payload fuzzer
+  ctf/                  capture-the-flag challenges
+expedition/             shared lab harness: agent loop, models, Prompt Shields, audit log,
+                        taint tracking, telemetry, detections, static scanner
+detections/             KQL rules for Log Analytics / Sentinel (Python twins are unit-tested)
 docs/                   the GitHub Pages site (MkDocs Material)
   camps/                workshop guides
   guide/                OWASP Agentic Top 10 on Azure reference guide (ASI01-ASI10 + crosswalk)
+  advanced/             Advanced Routes and payload fuzzer
+  toolkit/              scanner, telemetry & detections, CTF
   skills/               Azure Skills integration
 skills/                 agentic-security-review agent skill (Claude Code / GitHub Copilot)
 tests/                  CI: every exploit must land on vulnerable and fail on secure

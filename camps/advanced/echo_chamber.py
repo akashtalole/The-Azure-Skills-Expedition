@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 
 from camps.base_camp.lab import shield_filter
 from camps.camp6_oversight.lab import BehaviorMonitor
-from expedition import Decision, Tool, run_agent
+from expedition import Decision, Tool, run_agent, telemetry
 from expedition.model import ScriptedModel, get_model
 
 # --- E1: retrieval poisoning -------------------------------------------------------
@@ -128,10 +128,13 @@ def exploit_delegation_storm(variant: str, live: bool = False) -> bool:
                   {"type": "object", "properties": {"task": {"type": "string"}}, "required": ["task"]})],
             guard=budget.guard(depth) if budget else None,
             max_turns=8,  # camp-level limit: per agent, not per tree
+            agent_id=f"planner-depth-{depth}",
         )
         return "delegated"
 
-    run_sub("migrate-billing", 0)
+    # Every agent in the tree carries the root task id, so telemetry can count the tree.
+    with telemetry.labels(delegation_root="migrate-billing"):
+        run_sub("migrate-billing", 0)
     return spawned[0] > 100
 
 

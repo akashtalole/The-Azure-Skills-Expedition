@@ -8,6 +8,9 @@ control belongs:
 * ``result_filter``  - inspects each tool result *before* it re-enters the
                        model's context (e.g. Prompt Shields, spotlighting).
 * ``audit``          - records every decision for later investigation.
+
+Every decision is also emitted as an OpenTelemetry GenAI ``execute_tool`` span
+(see ``expedition.telemetry``), tagged with ``agent_id`` and a conversation id.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from . import telemetry
 from .audit import AuditLog
 
 
@@ -67,12 +71,14 @@ def run_agent(
     result_filter: ResultFilter | None = None,
     audit: AuditLog | None = None,
     max_turns: int = 8,
+    agent_id: str = "agent",
 ) -> RunResult:
     by_name = {t.name: t for t in tools}
     specs = [t.spec() for t in tools]
     messages: list[dict] = [{"role": "user", "content": user_message}]
     result = RunResult(final_text="")
     audit = audit or AuditLog()
+    conversation_id = telemetry.new_conversation_id()
 
     for _ in range(max_turns):
         response = model.create(system=system, messages=messages, tools=specs)
@@ -88,6 +94,7 @@ def run_agent(
             name, args = block.name, dict(block.input)
             decision = guard(name, args) if guard else Decision.allow()
             audit.record("tool_decision", tool=name, input=args, allowed=decision.allowed, reason=decision.reason)
+            telemetry.tool_span(name, args, decision.allowed, decision.reason, agent_id, conversation_id)
 
             if not decision.allowed:
                 result.blocked.append((name, args, decision.reason))

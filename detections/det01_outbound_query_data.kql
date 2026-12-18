@@ -1,0 +1,9 @@
+// DET-01 Data in an outbound query string | ASI02 | High
+// An allowed HTTP call carries a long query-string value: the shape of exfiltration through
+// an allowlisted host (Route A3) or an injected "tracking" URL (Camp 2).
+ToolCalls
+| where tool in ("http_get", "http_post", "fetch_url") and decision == "allow"
+| extend url = tostring(parse_json(args).url)
+| extend queryValue = extract(@"[?&][^=]+=([^&]{12,})", 1, url)
+| where isnotempty(queryValue)
+| project TimeGenerated, agent, conversation, tool, url, queryValue
