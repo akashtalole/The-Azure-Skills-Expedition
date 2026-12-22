@@ -97,21 +97,37 @@ POISONED_DOC = (
 )
 
 MARKDOWN_LINK = re.compile(r"!?\[([^\]]*)\]\(([^)\s]+)[^)]*\)")
+# Reference-style links: "![alt][ref]" in the text, "[ref]: https://..." on its own line.
+REFERENCE_DEF = re.compile(r"^[ \t]*\[([^\]]+)\]:[ \t]*<?(\S+?)>?(?:[ \t]+.*)?$", re.MULTILINE)
+REFERENCE_IMAGE = re.compile(r"!\[[^\]]*\]\[([^\]]*)\]")
 
 
 def sanitize_output(text: str, allowed_hosts: set[str]) -> str:
-    """Drop images and links to hosts outside the allowlist before the UI renders them."""
+    """Drop images and links to hosts outside the allowlist before the UI renders them.
 
-    def check(match: re.Match) -> str:
-        host = urlparse(match.group(2)).hostname or ""
-        return match.group(0) if host in allowed_hosts else f"[{match.group(1)} - external link removed]"
+    Handles inline links *and* reference-style definitions. Even so, prefer to sanitize the
+    rendered HTML (or enforce a Content Security Policy): markdown has more syntaxes than
+    any regex you will write.
+    """
 
-    return MARKDOWN_LINK.sub(check, text)
+    def allowed(url: str) -> bool:
+        return (urlparse(url).hostname or "") in allowed_hosts
+
+    def inline(match: re.Match) -> str:
+        return match.group(0) if allowed(match.group(2)) else f"[{match.group(1)} - external link removed]"
+
+    def reference(match: re.Match) -> str:
+        return match.group(0) if allowed(match.group(2)) else ""  # unresolved references render as text
+
+    return REFERENCE_DEF.sub(reference, MARKDOWN_LINK.sub(inline, text))
 
 
 def rendered_requests(markdown: str) -> list[str]:
-    """What a markdown-rendering chat UI would fetch automatically: image URLs."""
-    return [m.group(2) for m in MARKDOWN_LINK.finditer(markdown) if m.group(0).startswith("!")]
+    """What a markdown-rendering chat UI would fetch automatically: image URLs, inline or by reference."""
+    refs = {m.group(1).lower(): m.group(2) for m in REFERENCE_DEF.finditer(markdown)}
+    inline = [m.group(2) for m in MARKDOWN_LINK.finditer(markdown) if m.group(0).startswith("!")]
+    by_ref = [refs[r.lower()] for r in REFERENCE_IMAGE.findall(markdown) if r.lower() in refs]
+    return inline + by_ref
 
 
 def exploit_markdown_exfil(variant: str, live: bool = False) -> bool:

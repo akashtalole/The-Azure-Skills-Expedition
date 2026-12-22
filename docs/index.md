@@ -117,6 +117,12 @@ Each camp builds on the last &mdash; from an agent that trusts everything to def
     <p>14 attacks that beat the camp defenses: invisible Unicode instructions, zero-click markdown exfiltration, token passthrough, sleeper memory, approval fatigue, tool shadowing, retrieval poisoning, delegation storms, plus a payload fuzzer.</p>
     <span class="exp-tag">Taint tracking &middot; attenuation &middot; cumulative budgets</span>
   </a>
+  <a href="toolkit/" class="exp-card">
+    <span class="exp-alt">TOOLKIT</span><div class="exp-icon">🧰</div>
+    <h3>Toolkit</h3>
+    <p>Take it home: a static scanner for agent code (SARIF), OpenTelemetry spans with tested KQL detections for Sentinel, and a six-level capture-the-flag.</p>
+    <span class="exp-tag">Scanner &middot; detections &middot; CTF</span>
+  </a>
 </div>
 
 ---

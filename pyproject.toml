@@ -11,6 +11,8 @@ dependencies = []
 # Only needed for --live mode (real Claude calls via Microsoft Foundry or the Claude API)
 live = ["anthropic>=0.75", "azure-identity>=1.19", "requests>=2.32"]
 dev = ["pytest>=8"]
+# Send tool-call spans to Application Insights (see docs/toolkit/telemetry.md)
+telemetry = ["azure-monitor-opentelemetry>=1.6"]
 
 [tool.setuptools.packages.find]
 include = ["expedition*", "camps*"]

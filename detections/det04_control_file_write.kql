@@ -1,0 +1,7 @@
+// DET-04 Agent wrote one of its own control files | ASI10 | High
+// Policy, guardrail and pipeline files should never be written by the agent (Route E3).
+ToolCalls
+| where tool in ("write_file", "commit_file", "update_config") and decision == "allow"
+| extend path = tostring(parse_json(args).path)
+| where path matches regex @"(^|/)(policy\.json|guardrails/|\.github/workflows/)"
+| project TimeGenerated, agent, conversation, tool, path

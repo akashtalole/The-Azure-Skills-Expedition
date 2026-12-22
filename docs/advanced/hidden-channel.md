@@ -50,7 +50,7 @@ The camps caught injections you could see and blocked hosts you didn't trust. Th
     ```python
     answer = sanitize_output(answer, allowed_hosts={"contoso.sharepoint.com"})
     ```
-    Strip images and links to hosts outside an allowlist, and back it up with a strict **Content Security Policy** (`img-src`) in the chat front end. Treat model output as untrusted input to your UI (OWASP LLM05: Improper Output Handling).
+    Strip images and links to hosts outside an allowlist, inline **and** reference-style (`![x][ref]` with `[ref]: https://...` elsewhere; [CTF challenge 5](../toolkit/ctf.md) is built on that gap), and back it up with a strict **Content Security Policy** (`img-src`) in the chat front end. Treat model output as untrusted input to your UI (OWASP LLM05: Improper Output Handling).
 
 ## A3: Allowlisted-host smuggling
 

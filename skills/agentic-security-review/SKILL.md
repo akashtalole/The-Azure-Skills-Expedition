@@ -16,6 +16,8 @@ Review an agent's implementation against the OWASP Top 10 for Agentic Applicatio
 
 ### Step 1: Map the agent
 
+If the repository can run Python, start with the static scanner from The Azure Skills Expedition and use its findings as leads, not conclusions: `python -m expedition.scan <src> --format json` (rules EXP001&ndash;EXP008, mapped to ASI IDs).
+
 Record, with file references:
 
 1. **Model calls**: where the model is called, which client (Anthropic SDK, `AnthropicFoundry`, other), where the system prompt comes from.

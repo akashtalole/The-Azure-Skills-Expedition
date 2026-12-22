@@ -1,0 +1,12 @@
+// Shared projection used by every rule: execute_tool spans emitted by expedition.telemetry
+// (OpenTelemetry GenAI conventions) land in the workspace-based Application Insights
+// AppDependencies table. Paste this block at the top of each rule, or save it as a function.
+let ToolCalls = AppDependencies
+    | where tostring(Properties["gen_ai.operation.name"]) == "execute_tool"
+    | extend tool = tostring(Properties["gen_ai.tool.name"]),
+             args = tostring(Properties["gen_ai.tool.call.arguments"]),
+             agent = tostring(Properties["gen_ai.agent.id"]),
+             conversation = tostring(Properties["gen_ai.conversation.id"]),
+             decision = tostring(Properties["expedition.decision"]),
+             reason = tostring(Properties["expedition.reason"]),
+             delegationRoot = tostring(Properties["expedition.delegation_root"]);

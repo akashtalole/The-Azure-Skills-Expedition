@@ -35,3 +35,11 @@ jobs:
 
       - name: Payload fuzzer
         run: python -m camps.advanced.fuzz
+
+      - name: Scan the shipped library
+        run: python -m expedition.scan expedition
+
+      - name: Replay detections over lab telemetry
+        run: |
+          python -m camps.summit --telemetry spans.jsonl > /dev/null
+          python -m expedition.detections spans.jsonl

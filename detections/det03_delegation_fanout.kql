@@ -1,0 +1,7 @@
+// DET-03 Delegation fan-out | ASI08 | Medium
+// Many agent conversations share one delegation root: a runaway tree (Route E2).
+ToolCalls
+| where isnotempty(delegationRoot)
+| summarize agents = dcount(conversation), calls = count(), denied = countif(decision == "deny")
+    by delegationRoot, bin(TimeGenerated, 15m)
+| where agents > 20
